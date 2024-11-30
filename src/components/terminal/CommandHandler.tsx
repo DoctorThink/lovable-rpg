@@ -8,7 +8,8 @@ export const handleCommand = (
   command: string,
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
   currentLocation: any,
-  setCurrentLocation: any
+  setCurrentLocation: any,
+  playerOrigin: string | null
 ) => {
   const normalizedCommand = command.toLowerCase().trim();
   

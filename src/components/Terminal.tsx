@@ -52,7 +52,7 @@ export const Terminal = () => {
     setMessages(prev => [...prev, { type: "player", content: input }]);
     setCommandHistory(prev => [...prev, input]);
     setHistoryIndex(-1);
-    handleCommand(input, setMessages, currentLocation, setCurrentLocation);
+    handleCommand(input, setMessages, currentLocation, setCurrentLocation, playerOrigin);
     setInput("");
   };
 
