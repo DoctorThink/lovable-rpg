@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
+import { getCurrentLocation, locations } from "../store/gameState";
+import { LocationDescription } from "./LocationDescription";
 
 interface Message {
   type: "system" | "character" | "player";
@@ -13,6 +15,7 @@ export const Terminal = () => {
     { type: "system", content: "Type /help for available commands" }
   ]);
   const [input, setInput] = useState("");
+  const [currentLocation, setCurrentLocation] = useState(locations[0]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -38,37 +41,53 @@ export const Terminal = () => {
       ]);
     } else if (normalizedCommand === "/clear") {
       setMessages([{ type: "system", content: "Terminal cleared" }]);
+    } else if (normalizedCommand.startsWith("/move")) {
+      const locationName = command.split(" ")[1]?.toLowerCase();
+      const newLocation = locations.find(loc => loc.id.toLowerCase() === locationName);
+      
+      if (!newLocation) {
+        toast({
+          title: "Error",
+          description: "Location not found. Available locations: " + locations.map(l => l.id).join(", "),
+          variant: "destructive"
+        });
+        return;
+      }
+
+      if (!currentLocation.connections.includes(newLocation.id)) {
+        toast({
+          title: "Error",
+          description: "You cannot move directly to that location.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      setCurrentLocation(newLocation);
+      setMessages(prev => [...prev, 
+        { type: "system", content: `You have moved to ${newLocation.name}` }
+      ]);
     } else if (normalizedCommand.startsWith("/talk")) {
-      const character = command.split(" ")[1];
+      const characterName = command.split(" ")[1]?.toLowerCase();
+      const character = characters.find(char => char.name.toLowerCase() === characterName);
+      
       if (!character) {
         toast({
           title: "Error",
-          description: "Please specify a character to talk to",
-          variant: "destructive"
+          description: "Character not found.",
+          variant: "destructive",
         });
         return;
       }
-      setMessages(prev => [...prev, 
-        { type: "character", content: `Hello there! I'm ${character}. (This is a placeholder response)`, speaker: character }
-      ]);
-    } else if (normalizedCommand.startsWith("/move")) {
-      const location = command.split(" ")[1];
-      if (!location) {
-        toast({
-          title: "Error",
-          description: "Please specify a location to move to",
-          variant: "destructive"
-        });
-        return;
-      }
-      setMessages(prev => [...prev, 
-        { type: "system", content: `Moving to ${location}... (This is a placeholder response)` }
+      setMessages(prev => [
+        ...prev,
+        { type: "character", content: `Talking to ${character.name}...` }
       ]);
     } else if (normalizedCommand === "/status") {
-      setMessages(prev => [...prev, 
+      setMessages(prev => [
+        ...prev,
         { type: "system", content: "Current Status:" },
-        { type: "system", content: "Location: Starting Area" },
-        { type: "system", content: "Relationships: None yet" }
+        { type: "system", content: `You are in ${currentLocation.name}.` }
       ]);
     } else {
       setMessages(prev => [...prev, 
@@ -88,6 +107,8 @@ export const Terminal = () => {
 
   return (
     <div className="terminal-window">
+      <LocationDescription location={currentLocation} />
+      
       <div className="space-y-2 mb-4">
         {messages.map((msg, idx) => (
           <div 
@@ -105,6 +126,7 @@ export const Terminal = () => {
         ))}
         <div ref={messagesEndRef} />
       </div>
+      
       <form onSubmit={handleSubmit} className="flex items-center">
         <span className="text-terminal-text">&gt;</span>
         <input
