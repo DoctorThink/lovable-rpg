@@ -3,7 +3,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { getCurrentLocation, locations } from "../store/gameState";
 import { LocationDescription } from "./LocationDescription";
 import { LoreIntroduction } from "./LoreIntroduction";
-import { characters } from "../store/characters";
+import { characters, getCharacterById } from "../store/characters";
 import { GameCharacter } from "../types/relationships";
 
 interface Message {
