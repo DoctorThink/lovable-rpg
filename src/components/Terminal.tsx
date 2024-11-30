@@ -1,0 +1,121 @@
+import React, { useState, useRef, useEffect } from "react";
+import { useToast } from "@/components/ui/use-toast";
+
+interface Message {
+  type: "system" | "character" | "player";
+  content: string;
+  speaker?: string;
+}
+
+export const Terminal = () => {
+  const [messages, setMessages] = useState<Message[]>([
+    { type: "system", content: "Welcome to Lovable RPG v1.0.0" },
+    { type: "system", content: "Type /help for available commands" }
+  ]);
+  const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const handleCommand = (command: string) => {
+    const normalizedCommand = command.toLowerCase().trim();
+    
+    if (normalizedCommand === "/help") {
+      setMessages(prev => [...prev, 
+        { type: "system", content: "Available commands:" },
+        { type: "system", content: "/help - Show this help message" },
+        { type: "system", content: "/talk [character] - Talk to a character" },
+        { type: "system", content: "/move [location] - Move to a location" },
+        { type: "system", content: "/status - Check your status" },
+        { type: "system", content: "/clear - Clear the terminal" }
+      ]);
+    } else if (normalizedCommand === "/clear") {
+      setMessages([{ type: "system", content: "Terminal cleared" }]);
+    } else if (normalizedCommand.startsWith("/talk")) {
+      const character = command.split(" ")[1];
+      if (!character) {
+        toast({
+          title: "Error",
+          description: "Please specify a character to talk to",
+          variant: "destructive"
+        });
+        return;
+      }
+      setMessages(prev => [...prev, 
+        { type: "character", content: `Hello there! I'm ${character}. (This is a placeholder response)`, speaker: character }
+      ]);
+    } else if (normalizedCommand.startsWith("/move")) {
+      const location = command.split(" ")[1];
+      if (!location) {
+        toast({
+          title: "Error",
+          description: "Please specify a location to move to",
+          variant: "destructive"
+        });
+        return;
+      }
+      setMessages(prev => [...prev, 
+        { type: "system", content: `Moving to ${location}... (This is a placeholder response)` }
+      ]);
+    } else if (normalizedCommand === "/status") {
+      setMessages(prev => [...prev, 
+        { type: "system", content: "Current Status:" },
+        { type: "system", content: "Location: Starting Area" },
+        { type: "system", content: "Relationships: None yet" }
+      ]);
+    } else {
+      setMessages(prev => [...prev, 
+        { type: "system", content: "Unknown command. Type /help for available commands" }
+      ]);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    setMessages(prev => [...prev, { type: "player", content: input }]);
+    handleCommand(input);
+    setInput("");
+  };
+
+  return (
+    <div className="terminal-window">
+      <div className="space-y-2 mb-4">
+        {messages.map((msg, idx) => (
+          <div 
+            key={idx} 
+            className={`${
+              msg.type === "system" ? "text-terminal-muted" :
+              msg.type === "character" ? "text-terminal-accent" :
+              "text-terminal-success"
+            }`}
+          >
+            {msg.type === "character" && <span className="text-terminal-warning">{msg.speaker}: </span>}
+            {msg.type === "player" && <span className="text-terminal-text">&gt; </span>}
+            <span className="typing-effect">{msg.content}</span>
+          </div>
+        ))}
+        <div ref={messagesEndRef} />
+      </div>
+      <form onSubmit={handleSubmit} className="flex items-center">
+        <span className="text-terminal-text">&gt;</span>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          className="command-input ml-2"
+          autoFocus
+          placeholder="Type a command..."
+        />
+      </form>
+    </div>
+  );
+};
