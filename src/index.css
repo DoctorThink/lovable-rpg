@@ -10,12 +10,76 @@ body {
 
 .terminal-window {
   @apply min-h-screen p-4 overflow-y-auto;
+  background: linear-gradient(to bottom, rgba(12, 17, 21, 0.9), rgba(12, 17, 21, 0.95));
+  box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.5);
 }
 
 .command-input {
   @apply bg-transparent border-none outline-none w-full text-terminal-text;
+  caret-color: #4A9EFF;
 }
 
 .typing-effect {
-  @apply overflow-hidden whitespace-nowrap border-r-2 border-terminal-text animate-typing;
+  @apply overflow-hidden whitespace-nowrap border-r-2 border-terminal-text;
+  animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+}
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink {
+  from, to { border-color: transparent }
+  50% { border-color: #A0B4C1 }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-in forwards;
+}
+
+/* Terminal scanlines effect */
+.terminal-window::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+}
+
+/* Glowing text effect */
+.text-terminal-accent {
+  text-shadow: 0 0 8px rgba(74, 158, 255, 0.4);
+}
+
+.text-terminal-success {
+  text-shadow: 0 0 8px rgba(80, 250, 123, 0.4);
+}
+
+.text-terminal-error {
+  text-shadow: 0 0 8px rgba(255, 85, 85, 0.4);
+}
+
+.text-terminal-warning {
+  text-shadow: 0 0 8px rgba(255, 184, 108, 0.4);
 }

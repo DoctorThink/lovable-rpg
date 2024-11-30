@@ -3,14 +3,10 @@ import { useToast } from "@/components/ui/use-toast";
 import { getCurrentLocation, locations } from "../store/gameState";
 import { LocationDescription } from "./LocationDescription";
 import { LoreIntroduction } from "./LoreIntroduction";
-import { characters, getCharacterById } from "../store/characters";
-import { GameCharacter } from "../types/relationships";
-
-interface Message {
-  type: "system" | "character" | "player";
-  content: string;
-  speaker?: string;
-}
+import { characters } from "../store/characters";
+import { CommandInput } from "./terminal/CommandInput";
+import { MessageList } from "./terminal/MessageList";
+import { Message } from "../types/terminal";
 
 export const Terminal = () => {
   const [showLoreIntro, setShowLoreIntro] = useState(true);
@@ -49,10 +45,6 @@ export const Terminal = () => {
       }
     ]);
   };
-
-  if (showLoreIntro) {
-    return <LoreIntroduction onComplete={handleLoreComplete} />;
-  }
 
   const handleCommand = (command: string) => {
     const normalizedCommand = command.toLowerCase().trim();
@@ -166,38 +158,21 @@ export const Terminal = () => {
     }
   };
 
+  if (showLoreIntro) {
+    return <LoreIntroduction onComplete={handleLoreComplete} />;
+  }
+
   return (
-    <div className="terminal-window">
+    <div className="terminal-window min-h-screen bg-terminal-bg text-terminal-text font-mono p-4">
       <LocationDescription location={currentLocation} />
       
-      <div className="space-y-2 mb-4">
-        {messages.map((msg, idx) => (
-          <div 
-            key={idx} 
-            className={`${
-              msg.type === "system" ? "text-terminal-muted" :
-              msg.type === "character" ? "text-terminal-accent" :
-              "text-terminal-success"
-            } animate-fade-in`}
-          >
-            {msg.type === "character" && <span className="text-terminal-warning">{msg.speaker}: </span>}
-            {msg.type === "player" && <span className="text-terminal-text">&gt; </span>}
-            <span className="typing-effect">{msg.content}</span>
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
+      <MessageList messages={messages} messagesEndRef={messagesEndRef} />
       
       <form onSubmit={handleSubmit} className="flex items-center">
-        <span className="text-terminal-text">&gt;</span>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="command-input ml-2"
-          autoFocus
-          placeholder="Type a command..."
+        <CommandInput
+          input={input}
+          setInput={setInput}
+          handleKeyDown={handleKeyDown}
         />
       </form>
     </div>
