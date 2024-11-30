@@ -1,5 +1,5 @@
 import React from "react";
-import { Message } from "../types/terminal";
+import { Message } from "../../types/terminal";
 
 interface MessageListProps {
   messages: Message[];
