@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { getCurrentLocation, locations } from "../store/gameState";
 import { LocationDescription } from "./LocationDescription";
+import { LoreIntroduction } from "./LoreIntroduction";
 
 interface Message {
   type: "system" | "character" | "player";
@@ -10,6 +11,8 @@ interface Message {
 }
 
 export const Terminal = () => {
+  const [showLoreIntro, setShowLoreIntro] = useState(true);
+  const [playerOrigin, setPlayerOrigin] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     { type: "system", content: "Welcome to Lovable RPG v1.0.0" },
     { type: "system", content: "Type /help for available commands" }
@@ -26,6 +29,26 @@ export const Terminal = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const handleLoreComplete = (origin: string) => {
+    setPlayerOrigin(origin);
+    setShowLoreIntro(false);
+    setMessages(prev => [
+      ...prev,
+      { 
+        type: "system", 
+        content: `Welcome to Etheria, ${origin === 'prince' ? 'young royal' : 
+          origin === 'sovereign' ? 'former ruler' :
+          origin === 'merchant' ? 'skilled trader' :
+          origin === 'humble' ? 'determined soul' :
+          origin === 'adventurer' ? 'brave explorer' : 'chosen one'}. Your journey begins...`
+      }
+    ]);
+  };
+
+  if (showLoreIntro) {
+    return <LoreIntroduction onComplete={handleLoreComplete} />;
+  }
 
   const handleCommand = (command: string) => {
     const normalizedCommand = command.toLowerCase().trim();
