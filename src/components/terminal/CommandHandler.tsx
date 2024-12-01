@@ -3,8 +3,43 @@ import { Location as GameLocation } from "../../types/game";
 import { locations } from "../../store/gameState";
 import { characters } from "../../store/characters";
 import { getLoreByTopic } from "../../store/lore";
+import { supabase } from "@/integrations/supabase/client";
 
 type ToastFunction = (props: { title?: string; description?: string; variant?: "default" | "destructive" }) => void;
+
+const generateAIResponse = async (
+  input: string,
+  context: any,
+  setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
+  toast: ToastFunction
+) => {
+  const apiKey = localStorage.getItem("gemini_api_key");
+  if (!apiKey) {
+    toast({
+      title: "API Key Required",
+      description: "Please set your Gemini API key in the settings",
+      variant: "destructive"
+    });
+    return;
+  }
+
+  try {
+    const response = await supabase.functions.invoke('generate-response', {
+      body: { prompt: input, apiKey, context }
+    });
+
+    if (response.error) throw new Error(response.error.message);
+    
+    const aiResponse = response.data.candidates[0].content.parts[0].text;
+    setMessages(prev => [...prev, { type: "system", content: aiResponse }]);
+  } catch (error) {
+    toast({
+      title: "Error",
+      description: "Failed to generate AI response",
+      variant: "destructive"
+    });
+  }
+};
 
 export const handleCommand = (
   command: string,
@@ -17,7 +52,8 @@ export const handleCommand = (
   const normalizedCommand = command.toLowerCase().trim();
   
   if (normalizedCommand === "/help") {
-    setMessages(prev => [...prev, 
+    setMessages(prev => [
+      ...prev,
       { type: "system", content: "Available commands:" },
       { type: "system", content: "/help - Show this help message" },
       { type: "system", content: "/talk [character] - Talk to a character" },
@@ -143,6 +179,21 @@ export const handleCommand = (
       { type: "system", content: "- Communication (Level 1)" },
       { type: "system", content: "- Navigation (Level 1)" }
     ]);
+  } else if (normalizedCommand.startsWith("/ai")) {
+    const prompt = command.slice(4);
+    if (!prompt) {
+      setMessages(prev => [...prev, 
+        { type: "system", content: "Please provide a message after /ai" }
+      ]);
+      return;
+    }
+
+    generateAIResponse(
+      prompt,
+      { location: currentLocation.name },
+      setMessages,
+      toast
+    );
   } else {
     setMessages(prev => [...prev, 
       { type: "system", content: "Unknown command. Type /help for available commands" }
