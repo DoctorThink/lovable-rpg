@@ -3,7 +3,7 @@ import { Location as GameLocation } from "../../types/game";
 import { locations } from "../../store/gameState";
 import { characters } from "../../store/characters";
 import { getLoreByTopic } from "../../store/lore";
-import { Toast } from "@/components/ui/use-toast";
+import { ToastProps } from "@/components/ui/toast";
 
 export const handleCommand = (
   command: string,
@@ -11,7 +11,7 @@ export const handleCommand = (
   addLocationToHistory: (location: GameLocation) => void,
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>,
   setCurrentLocation: React.Dispatch<React.SetStateAction<GameLocation>>,
-  toast: (props: Toast) => void
+  toast: (props: ToastProps) => void
 ) => {
   const normalizedCommand = command.toLowerCase().trim();
   
