@@ -1,6 +1,6 @@
 import React from "react";
 import { Message } from "../../types/terminal";
-import { Location } from "../../types/game";
+import { Location as GameLocation } from "../../types/game";
 import { LocationDescription } from "../LocationDescription";
 
 interface MessageListProps {
@@ -14,7 +14,7 @@ export const MessageList = ({ messages, messagesEndRef }: MessageListProps) => {
       {messages.map((msg, idx) => {
         if (msg.type === "location") {
           // Parse the location data and render it as a previous location
-          const locationData: Location = JSON.parse(msg.content);
+          const locationData: GameLocation = JSON.parse(msg.content);
           return (
             <div key={idx} className="opacity-75">
               <LocationDescription location={locationData} isPrevious={true} />
