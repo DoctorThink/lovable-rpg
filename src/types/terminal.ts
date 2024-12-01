@@ -1,5 +1,7 @@
+export type MessageType = "system" | "player" | "character" | "location";
+
 export interface Message {
-  type: "system" | "character" | "player";
+  type: MessageType;
   content: string;
   speaker?: string;
 }

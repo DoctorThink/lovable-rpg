@@ -47,6 +47,13 @@ export const Terminal = () => {
     ]);
   };
 
+  const addLocationToHistory = (location: Location) => {
+    setMessages(prev => [
+      ...prev,
+      { type: "location", content: JSON.stringify(location) }
+    ]);
+  };
+
   const handleCommand = (command: string) => {
     const normalizedCommand = command.toLowerCase().trim();
     
@@ -89,6 +96,8 @@ export const Terminal = () => {
         return;
       }
 
+      // Add current location to history before changing
+      addLocationToHistory(currentLocation);
       setCurrentLocation(newLocation);
       setMessages(prev => [...prev, 
         { type: "system", content: `You have moved to ${newLocation.name}` }
@@ -222,9 +231,8 @@ export const Terminal = () => {
 
   return (
     <div className="terminal-window min-h-screen bg-terminal-bg text-terminal-text font-mono p-4">
-      <LocationDescription location={currentLocation} />
-      
       <MessageList messages={messages} messagesEndRef={messagesEndRef} />
+      <LocationDescription location={currentLocation} />
       
       <form onSubmit={handleSubmit} className="flex items-center">
         <CommandInput
