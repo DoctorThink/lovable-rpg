@@ -8,6 +8,7 @@ import { CommandInput } from "./terminal/CommandInput";
 import { MessageList } from "./terminal/MessageList";
 import { Message } from "../types/terminal";
 import { getLoreByTopic } from "../store/lore";
+import { Location as GameLocation } from "../types/game";
 
 export const Terminal = () => {
   const [showLoreIntro, setShowLoreIntro] = useState(true);
@@ -19,7 +20,7 @@ export const Terminal = () => {
   const [input, setInput] = useState("");
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [currentLocation, setCurrentLocation] = useState(locations[0]);
+  const [currentLocation, setCurrentLocation] = useState<GameLocation>(locations[0]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -47,7 +48,7 @@ export const Terminal = () => {
     ]);
   };
 
-  const addLocationToHistory = (location: Location) => {
+  const addLocationToHistory = (location: GameLocation) => {
     setMessages(prev => [
       ...prev,
       { type: "location", content: JSON.stringify(location) }
