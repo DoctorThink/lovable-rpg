@@ -35,15 +35,18 @@ export const Terminal = () => {
   const handleLoreComplete = (origin: string) => {
     setPlayerOrigin(origin);
     setShowLoreIntro(false);
+    // Only add the welcome message once
     setMessages(prev => [
       ...prev,
       { 
         type: "system", 
-        content: `Welcome to Etheria, ${origin === 'prince' ? 'young royal' : 
+        content: `Welcome to Etheria, ${
+          origin === 'prince' ? 'young royal' : 
           origin === 'sovereign' ? 'former ruler' :
           origin === 'merchant' ? 'skilled trader' :
           origin === 'humble' ? 'determined soul' :
-          origin === 'adventurer' ? 'brave explorer' : 'chosen one'}. Your journey begins...`
+          origin === 'adventurer' ? 'brave explorer' : 'chosen one'
+        }. Your journey begins...`
       }
     ]);
   };
@@ -198,6 +201,7 @@ export const Terminal = () => {
     e.preventDefault();
     if (!input.trim()) return;
 
+    // Add the command to message history
     setMessages(prev => [...prev, { type: "player", content: input }]);
     setCommandHistory(prev => [...prev, input]);
     setHistoryIndex(-1);
